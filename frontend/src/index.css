@@ -1,0 +1,50 @@
+:root {
+  --primary-color: #AA3939;
+  --secondary-color: #801515;
+  --accent-dark: #550000;
+  --bg-dark: #faf5f5;
+  --bg-light: #ffffff;
+  --bg-card: #ffffff;
+  --text-light: #550000;
+  --text-dark: #2c3e50;
+  --text-muted: #6c757d;
+  --border-color: #e8d4d4;
+  --success: #4caf50;
+  --danger: #f44336;
+  --header-bg: #801515;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-dark);
+  color: var(--text-dark);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  background: transparent;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
