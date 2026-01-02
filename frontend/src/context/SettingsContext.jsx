@@ -9,7 +9,7 @@ export function useSettings() {
 
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState({
-    store_name: 'My Store',
+    store_name: 'Tech Store',
     primary_color: '#FF6600',
     secondary_color: '#000000',
     tax_rate: 0,

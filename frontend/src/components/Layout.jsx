@@ -109,7 +109,7 @@ function Layout() {
       <header className="top-header">
         <div className="header-content">
           <div className="header-left">
-            <h1 className="store-title">{settings?.store_name || 'My Store'}</h1>
+            <h1 className="store-title">{settings?.store_name || 'Tech Store'}</h1>
             <div className="current-time">
               {currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
             </div>
@@ -122,7 +122,7 @@ function Layout() {
               </svg>
               <input
                 type="text"
-                placeholder="Search products..."
+                placeholder=""
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="search-input"

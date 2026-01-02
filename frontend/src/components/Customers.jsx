@@ -7,7 +7,9 @@ import './Customers.css'
 function Customers() {
   const { settings } = useSettings()
   const [customers, setCustomers] = useState([])
+  const [allCustomers, setAllCustomers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState(null)
@@ -35,15 +37,44 @@ function Customers() {
     loadCustomers()
   }, [])
 
+  useEffect(() => {
+    filterCustomers()
+  }, [searchTerm, allCustomers])
+
   const loadCustomers = async () => {
     try {
       const response = await api.get('/customers/')
-      setCustomers(response.data.results || response.data)
+      const customersData = response.data.results || response.data
+      setAllCustomers(customersData)
+      filterCustomers(customersData)
     } catch (error) {
       console.error('Failed to load customers:', error)
     } finally {
       setLoading(false)
     }
+  }
+
+  const filterCustomers = (customersToFilter = allCustomers) => {
+    if (!searchTerm.trim()) {
+      setCustomers(customersToFilter)
+      return
+    }
+
+    const search = searchTerm.toLowerCase()
+    const filtered = customersToFilter.filter((customer) => {
+      const firstName = customer.first_name?.toLowerCase() || ''
+      const lastName = customer.last_name?.toLowerCase() || ''
+      const email = customer.email?.toLowerCase() || ''
+      const phone = customer.phone?.toLowerCase() || ''
+      
+      return (
+        firstName.includes(search) ||
+        lastName.includes(search) ||
+        email.includes(search) ||
+        phone.includes(search)
+      )
+    })
+    setCustomers(filtered)
   }
 
   const handleSubmit = async (e) => {
@@ -168,16 +199,27 @@ function Customers() {
     <div className="customers-page">
       <div className="page-header">
         <h1 className="page-title">Customers</h1>
-        <button
+        <div className="header-actions">
+          <div className="search-filter">
+            <input
+              type="text"
+              placeholder="Search customers..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
+            />
+          </div>
+          <button
           onClick={() => {
             setEditingCustomer(null)
             resetFormData()
             setShowModal(true)
           }}
-          className="btn-primary"
-        >
-          + Add Customer
-        </button>
+            className="btn-primary"
+          >
+            + Add Customer
+          </button>
+        </div>
       </div>
 
       {customers.length === 0 ? (

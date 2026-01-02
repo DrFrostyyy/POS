@@ -7,14 +7,20 @@ import './Orders.css'
 function Orders() {
   const { settings } = useSettings()
   const [orders, setOrders] = useState([])
+  const [allOrders, setAllOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [statusFilter, setStatusFilter] = useState('')
   const [sortBy, setSortBy] = useState('date-newest')
+  const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
     loadOrders()
   }, [statusFilter, sortBy])
+
+  useEffect(() => {
+    filterOrders()
+  }, [searchTerm, allOrders])
 
   const loadOrders = async () => {
     try {
@@ -33,12 +39,37 @@ function Orders() {
         params.ordering = orderingMap[sortBy] || '-created_at'
       }
       const response = await api.get('/orders/', { params })
-      setOrders(response.data.results || response.data)
+      const ordersData = response.data.results || response.data
+      setAllOrders(ordersData)
+      filterOrders(ordersData)
     } catch (error) {
       console.error('Failed to load orders:', error)
     } finally {
       setLoading(false)
     }
+  }
+
+  const filterOrders = (ordersToFilter = allOrders) => {
+    if (!searchTerm.trim()) {
+      setOrders(ordersToFilter)
+      return
+    }
+
+    const search = searchTerm.toLowerCase()
+    const filtered = ordersToFilter.filter((order) => {
+      const orderNumber = order.order_number?.toLowerCase() || ''
+      const customerName = order.customer_name?.toLowerCase() || ''
+      const customerEmail = order.customer_email?.toLowerCase() || ''
+      const customerPhone = order.customer_phone?.toLowerCase() || ''
+      
+      return (
+        orderNumber.includes(search) ||
+        customerName.includes(search) ||
+        customerEmail.includes(search) ||
+        customerPhone.includes(search)
+      )
+    })
+    setOrders(filtered)
   }
 
   const downloadReceipt = async (orderId, orderNumber) => {
@@ -85,6 +116,15 @@ function Orders() {
         <h1 className="page-title">Orders</h1>
         <div className="header-actions">
           <div className="header-filters">
+            <div className="search-filter">
+              <input
+                type="text"
+                placeholder="Search orders..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="search-input"
+              />
+            </div>
             <div className="status-filter">
               <select
                 value={statusFilter}
@@ -111,9 +151,10 @@ function Orders() {
                 <option value="customer">Sort by: Customer (A-Z)</option>
               </select>
             </div>
-            {(statusFilter || sortBy !== 'date-newest') && (
+            {(searchTerm || statusFilter || sortBy !== 'date-newest') && (
               <button
                 onClick={() => {
+                  setSearchTerm('')
                   setStatusFilter('')
                   setSortBy('date-newest')
                 }}

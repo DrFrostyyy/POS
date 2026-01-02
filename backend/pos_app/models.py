@@ -14,7 +14,7 @@ class StoreSettings(models.Model):
         ('AUD', 'Australian Dollar (A$)'),
     ]
     
-    store_name = models.CharField(max_length=200, default="My Store")
+    store_name = models.CharField(max_length=200, default="Tech Store")
     primary_color = models.CharField(max_length=7, default="#FF6600")  # orange
     secondary_color = models.CharField(max_length=7, default="#000000")  # black
     logo = models.ImageField(upload_to='logos/', null=True, blank=True)

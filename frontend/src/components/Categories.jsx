@@ -4,8 +4,10 @@ import './Categories.css'
 
 function Categories() {
   const [categories, setCategories] = useState([])
+  const [allCategories, setAllCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
   const [editingCategory, setEditingCategory] = useState(null)
   const [formData, setFormData] = useState({
     name: '',
@@ -16,15 +18,37 @@ function Categories() {
     loadCategories()
   }, [])
 
+  useEffect(() => {
+    filterCategories()
+  }, [searchTerm, allCategories])
+
   const loadCategories = async () => {
     try {
       const response = await api.get('/categories/')
-      setCategories(response.data.results || response.data)
+      const categoriesData = response.data.results || response.data
+      setAllCategories(categoriesData)
+      filterCategories(categoriesData)
     } catch (error) {
       console.error('Failed to load categories:', error)
     } finally {
       setLoading(false)
     }
+  }
+
+  const filterCategories = (categoriesToFilter = allCategories) => {
+    if (!searchTerm.trim()) {
+      setCategories(categoriesToFilter)
+      return
+    }
+
+    const search = searchTerm.toLowerCase()
+    const filtered = categoriesToFilter.filter((category) => {
+      const name = category.name?.toLowerCase() || ''
+      const description = category.description?.toLowerCase() || ''
+      
+      return name.includes(search) || description.includes(search)
+    })
+    setCategories(filtered)
   }
 
   const handleSubmit = async (e) => {
@@ -73,16 +97,27 @@ function Categories() {
     <div className="categories-page">
       <div className="page-header">
         <h1 className="page-title">Categories</h1>
-        <button
-          onClick={() => {
-            setEditingCategory(null)
-            setFormData({ name: '', description: '' })
-            setShowModal(true)
-          }}
-          className="btn-primary"
-        >
-          + Add Category
-        </button>
+        <div className="header-actions">
+          <div className="search-filter">
+            <input
+              type="text"
+              placeholder="Search categories..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
+            />
+          </div>
+          <button
+            onClick={() => {
+              setEditingCategory(null)
+              setFormData({ name: '', description: '' })
+              setShowModal(true)
+            }}
+            className="btn-primary"
+          >
+            + Add Category
+          </button>
+        </div>
       </div>
 
       <div className="categories-grid">

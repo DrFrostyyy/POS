@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Line, Bar } from 'react-chartjs-2'
-import { formatNumber } from '../utils/currency'
+import { formatNumber, getCurrencySymbol } from '../utils/currency'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -325,11 +325,8 @@ function Dashboard() {
           <div className="stat-accent"></div>
         </div>
         <div className="stat-card stat-card-tertiary">
-          <div className="stat-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="12" y1="1" x2="12" y2="23"></line>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
+          <div className="stat-icon stat-icon-currency">
+            <span className="currency-symbol">{getCurrencySymbol(settings?.currency || 'PHP')}</span>
           </div>
           <div className="stat-content">
             <div className="stat-label">This Month</div>
